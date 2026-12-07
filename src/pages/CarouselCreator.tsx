@@ -58,6 +58,7 @@ import { useCarouselPersistence } from "@/hooks/useCarouselPersistence";
 import { useBrand } from "@/contexts/BrandContext";
 import { ViralityScore } from "@/components/carousel/ViralityScore";
 import { ArtStudio } from "@/components/studio/ArtStudio";
+import { ContentStart } from "@/components/studio/ContentStart";
 import type { ResearchSourceContext } from "@/types/research";
 import type { Json } from "@/integrations/supabase/types";
 
@@ -121,7 +122,6 @@ export default function CarouselCreator() {
   const [editingWeekItem, setEditingWeekItem] = useState<string | null>(null);
   const [showPhotoDialog, setShowPhotoDialog] = useState(false);
   const [photoTargetIndex, setPhotoTargetIndex] = useState<number | null>(null);
-  const [showAdvanced, setShowAdvanced] = useState(false);
   const [sourceContext, setSourceContext] = useState<ResearchSourceContext | null>(null);
   const navigationStateLoaded = useRef(false);
   const [autoBuilding, setAutoBuilding] = useState(false);
@@ -400,7 +400,7 @@ export default function CarouselCreator() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
       {/* Header */}
-      <header className="border-b bg-background/80 backdrop-blur-sm sticky top-0 z-50">
+      {carousel && <header className="border-b bg-background/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="container flex flex-wrap items-center justify-between gap-2 py-3 px-4">
           <div className="flex items-center gap-3">
             {editingWeekItem ? (
@@ -456,9 +456,9 @@ export default function CarouselCreator() {
             </div>
           )}
         </div>
-      </header>
+      </header>}
 
-      <main className="container px-4 py-6">
+      <div className="container px-4 py-6">
         {/* Week content list view */}
         {weekContent.length > 0 && !carousel && !editingWeekItem ? (
           <div className="max-w-4xl mx-auto space-y-6">
@@ -506,333 +506,16 @@ export default function CarouselCreator() {
             </div>
           </div>
         ) : !carousel ? (
-          <div className="max-w-4xl mx-auto pt-6 space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            {/* Header */}
-            <div className="text-center space-y-3">
-              <div className="inline-flex items-center justify-center p-3 bg-primary/10 rounded-full mb-2">
-                <Sparkles className="w-8 h-8 text-primary" />
-              </div>
-              <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
-                Crie seu Conteúdo Estratégico
-              </h1>
-              <p className="text-base text-muted-foreground max-w-2xl mx-auto">
-                Escolha o formato, preencha os campos e a IA criará conteúdo de alta conversão com design profissional.
-              </p>
-            </div>
-
-            {sourceContext && (
-              <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-primary/[0.04] p-4 pr-12">
-                <div className="flex items-start gap-3">
-                  <div className="mt-0.5 rounded-xl bg-primary/10 p-2 text-primary">
-                    <BookOpenCheck className="h-4 w-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-primary">Conteúdo ancorado em fonte real</p>
-                    <p className="mt-1 line-clamp-2 text-sm font-medium leading-5">{sourceContext.title}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {sourceContext.source} · a IA usará apenas os fatos presentes no resumo fornecido
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="absolute right-2 top-2 h-8 w-8"
-                  onClick={() => setSourceContext(null)}
-                  aria-label="Remover fonte"
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-            )}
-
-            {/* STEP 1: Formato */}
-            <Card className="border-2 shadow-lg">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <span className="flex items-center justify-center w-7 h-7 rounded-full bg-primary text-primary-foreground text-xs font-bold">1</span>
-                  Qual formato de conteúdo?
-                </CardTitle>
-                <CardDescription>Cada formato gera conteúdo e design otimizado para sua finalidade.</CardDescription>
-              </CardHeader>
-              <CardContent className="pt-0">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {(Object.keys(CONTENT_FORMAT_LABELS) as ContentFormat[]).map((fmt) => (
-                    <button
-                      key={fmt}
-                      onClick={() => setContentFormat(fmt)}
-                      className={cn(
-                        "flex flex-col items-center gap-2 p-4 rounded-xl border-2 text-center transition-all hover:shadow-md",
-                        contentFormat === fmt
-                          ? "border-primary bg-primary/5 shadow-sm"
-                          : "border-muted hover:border-primary/30"
-                      )}
-                    >
-                      <span className="text-3xl">{CONTENT_FORMAT_ICONS[fmt]}</span>
-                      <p className="font-semibold text-sm">{CONTENT_FORMAT_LABELS[fmt]}</p>
-                      <p className="text-[10px] text-muted-foreground leading-tight">{CONTENT_FORMAT_DESCRIPTIONS[fmt]}</p>
-                    </button>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Templates Prontos (atalhos) */}
-            <Card className="border border-dashed border-primary/30 bg-primary/[0.02]">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm flex items-center gap-2 text-primary/80">
-                  <Lightbulb className="h-4 w-4" />
-                  Templates Prontos — clique para preencher automaticamente
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-0">
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    { label: "Levantada de Mão", emoji: "🖐️", format: "stories" as ContentFormat, funnel: "EVENTOS_DOR" as FunnelStage, type: "CTA_DIRETO" as PostType, cta: "PALAVRA_CHAVE" as CtaStyle, topic: "Resultado real de paciente + 3 pilares do método + CTA para comentar palavra-chave. Objetivo: gerar leads quentes nos stories." },
-                    { label: "Mito vs Verdade", emoji: "🧠", format: "carousel" as ContentFormat, funnel: "ALCANCE" as FunnelStage, type: "MITO_VS_VERDADE" as PostType, cta: "SALVAR_COMPARTILHAR" as CtaStyle, topic: "Desmistificar uma crença popular sobre alimentação/nutrição que prejudica o resultado das pacientes." },
-                    { label: "Storytelling Resultado", emoji: "✨", format: "carousel" as ContentFormat, funnel: "EVENTOS_DOR" as FunnelStage, type: "STORYTELLING_RESULTADO" as PostType, cta: "PALAVRA_CHAVE" as CtaStyle, topic: "Contar a história de transformação de uma paciente — da dor inicial ao resultado alcançado com o acompanhamento nutricional." },
-                    { label: "Reels: 3 Erros", emoji: "🎬", format: "reels_script" as ContentFormat, funnel: "ALCANCE" as FunnelStage, type: "LISTA_AUTORIDADE" as PostType, cta: "SALVAR_COMPARTILHAR" as CtaStyle, topic: "3 erros que sabotam o emagrecimento e que a maioria das pessoas comete sem perceber. Tom conversacional, como amiga." },
-                    { label: "Post de Oferta", emoji: "🎯", format: "single_post" as ContentFormat, funnel: "VENDA_DIRETA" as FunnelStage, type: "CTA_DIRETO" as PostType, cta: "LINK_BIO" as CtaStyle, topic: "Post direto de venda do plano de acompanhamento nutricional — mostrar o que inclui, para quem é, e por que agora é o momento." },
-                    { label: "Quebra de Objeção", emoji: "🛡️", format: "carousel" as ContentFormat, funnel: "EVENTOS_DOR" as FunnelStage, type: "QUEBRA_OBJECAO" as PostType, cta: "DM" as CtaStyle, topic: "Destruir a objeção 'não tenho tempo para cuidar da alimentação' mostrando que o acompanhamento se adapta à rotina." },
-                    { label: "Stories: Rotina", emoji: "📱", format: "stories" as ContentFormat, funnel: "PRINCIPIOS_VALORES" as FunnelStage, type: "ROTINA_PRATICA" as PostType, cta: "LEVANTADA_MAO" as CtaStyle, topic: "Mostrar bastidores da rotina profissional — consulta, estudo de caso, preparo de plano alimentar. Humanizar e gerar conexão." },
-                    { label: "Antes e Depois", emoji: "🔄", format: "carousel" as ContentFormat, funnel: "EVENTOS_DOR" as FunnelStage, type: "ANTES_DEPOIS_CONCEITUAL" as PostType, cta: "PALAVRA_CHAVE" as CtaStyle, topic: "Mostrar a transformação de mindset e hábitos de uma paciente (sem fotos de corpo) — do caos alimentar para a organização e equilíbrio." },
-                  ].map((tpl) => (
-                    <button
-                      key={tpl.label}
-                      onClick={() => {
-                        setContentFormat(tpl.format);
-                        setFunnelStage(tpl.funnel);
-                        setPostType(tpl.type);
-                        setCtaStyle(tpl.cta);
-                        setTopic(tpl.topic);
-                      }}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-primary/20 bg-white hover:bg-primary/5 hover:border-primary/40 transition-all text-xs font-medium text-foreground"
-                    >
-                      <span>{tpl.emoji}</span> {tpl.label}
-                    </button>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* STEP 2: Tema */}
-            <Card className="border-2 shadow-lg">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <span className="flex items-center justify-center w-7 h-7 rounded-full bg-primary text-primary-foreground text-xs font-bold">2</span>
-                  Qual é o tema {contentFormat === 'reels_script' ? 'do vídeo' : contentFormat === 'stories' ? 'da sequência' : contentFormat === 'single_post' ? 'do post' : 'do carrossel'}?
-                </CardTitle>
-                <CardDescription>Seja específica: inclua o assunto, a dor ou o resultado que quer abordar.</CardDescription>
-              </CardHeader>
-              <CardContent className="pt-0 space-y-3">
-                <Textarea
-                  value={topic}
-                  onChange={(e) => setTopic(e.target.value)}
-                  placeholder={
-                    contentFormat === 'reels_script'
-                      ? "Ex: Falar sobre os 3 erros que fazem a dieta falhar — tom conversacional, como se estivesse falando com uma amiga..."
-                      : contentFormat === 'stories'
-                      ? "Ex: Sequência sobre como o estresse engorda — usando enquete no 1º story e CTA no final para DM..."
-                      : contentFormat === 'single_post'
-                      ? "Ex: Frase de impacto sobre por que contar caloria não funciona para regulação hormonal..."
-                      : "Ex: Por que cortar carboidrato não emagrece — e o que fazer no lugar para mulheres com resistência insulínica..."
-                  }
-                  className="min-h-[100px] text-base p-4 resize-none border-muted focus-visible:ring-primary/20 bg-muted/5 rounded-xl"
-                />
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground flex items-center gap-1">
-                    <Lightbulb className="w-3 h-3" /> Quanto mais específico, melhor o resultado
-                  </span>
-                  <span className="text-xs text-muted-foreground">{topic.length} caracteres</span>
-                </div>
-
-                <div className="pt-2 border-t">
-                  <button
-                    type="button"
-                    onClick={() => setUseMyCopy(!useMyCopy)}
-                    className={cn(
-                      "flex items-center gap-2 text-sm font-medium transition-colors",
-                      useMyCopy ? "text-primary" : "text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    <span className={cn(
-                      "flex h-4 w-4 items-center justify-center rounded border-2 transition-colors",
-                      useMyCopy ? "bg-primary border-primary" : "border-muted-foreground/40"
-                    )}>
-                      {useMyCopy && <Check className="h-3 w-3 text-primary-foreground" />}
-                    </span>
-                    Já escrevi minha copy — só quero organizar em slides
-                  </button>
-                  {useMyCopy && (
-                    <div className="mt-3 space-y-1.5 animate-in fade-in slide-in-from-top-2 duration-200">
-                      <Textarea
-                        value={userCopy}
-                        onChange={(e) => setUserCopy(e.target.value)}
-                        placeholder="Cole aqui o texto que você já escreveu. A IA vai apenas dividir em slides e sugerir hashtags — sem reescrever o que você já falou."
-                        className="min-h-[140px] text-sm resize-none"
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        A IA não reescreve seu texto neste modo — só organiza no formato escolhido acima.
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* STEP 2: Funil */}
-            <Card className="border-2 shadow-lg">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <span className="flex items-center justify-center w-7 h-7 rounded-full bg-primary text-primary-foreground text-xs font-bold">3</span>
-                  Objetivo no funil?
-                </CardTitle>
-                <CardDescription>Escolha onde esse post se encaixa na sua estratégia de captação e conversão.</CardDescription>
-              </CardHeader>
-              <CardContent className="pt-0">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {(Object.keys(FUNNEL_STAGE_LABELS) as FunnelStage[]).map((stage) => (
-                    <button
-                      key={stage}
-                      onClick={() => setFunnelStage(stage)}
-                      className={cn(
-                        "flex items-start gap-3 p-4 rounded-xl border-2 text-left transition-all hover:shadow-md",
-                        funnelStage === stage
-                          ? "border-primary bg-primary/5 shadow-sm"
-                          : "border-muted hover:border-primary/30"
-                      )}
-                    >
-                      <span className="text-2xl mt-0.5">{FUNNEL_STAGE_ICONS[stage]}</span>
-                      <div>
-                        <p className="font-semibold text-sm">{FUNNEL_STAGE_LABELS[stage]}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">{FUNNEL_STAGE_DESCRIPTIONS[stage]}</p>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* STEP 3: Tipo de Post */}
-            <Card className="border-2 shadow-lg">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <span className="flex items-center justify-center w-7 h-7 rounded-full bg-primary text-primary-foreground text-xs font-bold">4</span>
-                  Tipo de post
-                </CardTitle>
-                <CardDescription>Cada tipo usa uma estrutura narrativa diferente para máximo impacto.</CardDescription>
-              </CardHeader>
-              <CardContent className="pt-0">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                  {(Object.keys(POST_TYPE_LABELS) as PostType[]).map((type) => (
-                    <button
-                      key={type}
-                      onClick={() => setPostType(type)}
-                      className={cn(
-                        "p-3 rounded-xl border-2 text-left transition-all hover:shadow-sm",
-                        postType === type
-                          ? "border-primary bg-primary/5"
-                          : "border-muted hover:border-primary/30"
-                      )}
-                    >
-                      <p className="font-semibold text-sm">{POST_TYPE_LABELS[type]}</p>
-                      <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">{POST_TYPE_DESCRIPTIONS[type]}</p>
-                    </button>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* STEP 4: CTA e Narrativa (colapsável) */}
-            <Card className="border-2 shadow-lg">
-              <CardHeader className="pb-3 cursor-pointer" onClick={() => setShowAdvanced(!showAdvanced)}>
-                <CardTitle className="text-base flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="flex items-center justify-center w-7 h-7 rounded-full bg-primary text-primary-foreground text-xs font-bold">5</span>
-                    Ajustes avançados
-                  </div>
-                  <ChevronRight className={cn("h-5 w-5 text-muted-foreground transition-transform", showAdvanced && "rotate-90")} />
-                </CardTitle>
-                <CardDescription>CTA, elemento narrativo e instruções extras (opcional).</CardDescription>
-              </CardHeader>
-
-              {showAdvanced && (
-                <CardContent className="pt-0 space-y-5">
-                  {/* CTA Style */}
-                  <div className="space-y-2">
-                    <Label className="text-sm font-semibold">Estilo de CTA</Label>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                      {(Object.keys(CTA_STYLE_LABELS) as CtaStyle[]).map((style) => (
-                        <button
-                          key={style}
-                          onClick={() => setCtaStyle(style)}
-                          className={cn(
-                            "p-2.5 rounded-lg border-2 text-xs font-medium transition-all",
-                            ctaStyle === style
-                              ? "border-primary bg-primary/5 text-primary"
-                              : "border-muted hover:border-primary/30"
-                          )}
-                        >
-                          {CTA_STYLE_LABELS[style]}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Narrative Element */}
-                  <div className="space-y-2">
-                    <Label className="text-sm font-semibold">Elemento Narrativo</Label>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-                      {(Object.keys(NARRATIVE_ELEMENT_LABELS) as NarrativeElement[]).map((el) => (
-                        <button
-                          key={el}
-                          onClick={() => setNarrativeElement(el)}
-                          className={cn(
-                            "p-2.5 rounded-lg border-2 text-xs font-medium transition-all",
-                            narrativeElement === el
-                              ? "border-primary bg-primary/5 text-primary"
-                              : "border-muted hover:border-primary/30"
-                          )}
-                        >
-                          {NARRATIVE_ELEMENT_LABELS[el]}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Custom Instructions */}
-                  <div className="space-y-2">
-                    <Label className="text-sm font-semibold">Instruções extras (opcional)</Label>
-                    <Textarea
-                      value={customInstructions}
-                      onChange={(e) => setCustomInstructions(e.target.value)}
-                      placeholder="Ex: Mencionar a consulta de R$297 como CTA. Usar tom mais científico. Focar em saúde intestinal..."
-                      className="min-h-[80px] text-sm resize-none"
-                    />
-                  </div>
-                </CardContent>
-              )}
-            </Card>
-
-            {/* Generate Button */}
-            <div className="flex justify-center pt-2 pb-8">
-              <Button
-                onClick={handleGenerate}
-                disabled={isGenerating || !topic.trim()}
-                size="lg"
-                className="rounded-full px-10 py-6 text-base font-bold shadow-xl hover:shadow-2xl transition-all hover:scale-[1.02] bg-gradient-to-r from-primary to-primary/80"
-              >
-                {isGenerating ? (
-                  <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Gerando {CONTENT_FORMAT_LABELS[contentFormat]}...</>
-                ) : (
-                  <>
-                    <Wand2 className="mr-2 h-5 w-5" /> Gerar {CONTENT_FORMAT_LABELS[contentFormat]} Estratégico <ArrowRight className="ml-2 w-5 h-5" />
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
+          <ContentStart
+            topic={topic}
+            onTopicChange={setTopic}
+            format={contentFormat}
+            onFormatChange={setContentFormat}
+            isGenerating={isGenerating}
+            onGenerate={handleGenerate}
+            source={sourceContext}
+            onRemoveSource={() => setSourceContext(null)}
+          />
         ) : (
           /* Carousel Editor */
           <div className="space-y-6">
@@ -1097,7 +780,7 @@ export default function CarouselCreator() {
             )}
           </div>
         )}
-      </main>
+      </div>
 
       {/* Schedule Dialog */}
       <ScheduleDialog

@@ -8,3 +8,4 @@
 - Review only real Research Hub sources and invalidate results when the text changes; AI output is assistance, never ethical certification or verified clinical evidence.
 - Store per-slide palette, position and signature in carousel slides, using Brand Kit tokens; display private photos with fresh signed URLs rather than storing expiring signatures.
 - Slide look lives on each slide (`template`, `fontPair`, palette, position) and is rendered only by `CarouselSlideEditor`; the studio, previews and ZIP export share one renderer so what is seen is what is downloaded.
+- Direct content creation uses a topic-and-format entry and the existing authenticated generator before opening ArtStudio; this avoids a second generation flow or duplicate brand settings.
