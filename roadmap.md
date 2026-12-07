@@ -14,3 +14,8 @@
 - [x] Mostrar progresso da geração por semana e preservar as semanas já salvas quando houver falha.
 - [x] Ampliar editor do post com texto, arte, conferência, data, métricas e histórico.
 - [x] Verificar a agenda completa pela interface com uma conta de teste com acesso.
+
+## Estúdio de Arte (dez/2026)
+- [x] "Criar conteúdo e arte" abre o estúdio já montado (sem formulário)
+- [x] Esteira de telas, banco de fotos do acervo, modelos por tela, estilos do post e letras
+- [ ] Substituir o formulário antigo de entrada direta por uma entrada mínima (tema + formato)

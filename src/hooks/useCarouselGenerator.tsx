@@ -7,10 +7,14 @@ import { useCredits } from "./useCredits";
 import { supabase } from "@/integrations/supabase/client";
 import type { ResearchSourceContext } from "@/types/research";
 
+export type SlideTemplate = "manchete" | "caixa" | "dividido" | "cartao" | "minimal";
+
 export interface CarouselSlide {
   paletteRole?: "neutral" | "primary" | "secondary";
   textPosition?: "top" | "center" | "bottom";
   signature?: "none" | "handle" | "logo";
+  template?: SlideTemplate;
+  fontPair?: string;
   numero: number;
   tipo: string;
   layout?: 'capa' | 'topicos' | 'cta'; // Novo campo de layout

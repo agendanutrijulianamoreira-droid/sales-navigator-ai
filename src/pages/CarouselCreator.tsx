@@ -57,6 +57,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCarouselPersistence } from "@/hooks/useCarouselPersistence";
 import { useBrand } from "@/contexts/BrandContext";
 import { ViralityScore } from "@/components/carousel/ViralityScore";
+import { ArtStudio } from "@/components/studio/ArtStudio";
 import type { ResearchSourceContext } from "@/types/research";
 import type { Json } from "@/integrations/supabase/types";
 
@@ -123,6 +124,7 @@ export default function CarouselCreator() {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [sourceContext, setSourceContext] = useState<ResearchSourceContext | null>(null);
   const navigationStateLoaded = useRef(false);
+  const [autoBuilding, setAutoBuilding] = useState(false);
 
   // Handlers for SlideToolbar
   const duplicateSlide = (index: number) => {
@@ -184,6 +186,12 @@ export default function CarouselCreator() {
     if (state?.topic) setTopic(state.topic);
     if (state?.ideaDescription) { setUseMyCopy(true); setUserCopy(state.ideaDescription); }
     if (state?.researchSource) setSourceContext(state.researchSource);
+    if (state?.topic && !state.initialData && !carousel) {
+      const fmt = (['carousel', 'single_post', 'stories', 'reels_script'].includes(state.preselectedFormat ?? '') ? state.preselectedFormat : 'carousel') as ContentFormat;
+      setAutoBuilding(true);
+      generateCarousel(state.topic, postType, contentPillar, customInstructions, undefined, funnelStage, ctaStyle, narrativeElement, fmt, state.researchSource, state.ideaDescription || undefined)
+        .finally(() => setAutoBuilding(false));
+    }
     if (state?.initialData && !carousel) {
       setCarousel(state.initialData);
       if (state.metadata?.topic) setTopic(state.metadata.topic);
@@ -354,6 +362,40 @@ export default function CarouselCreator() {
   };
 
   const currentSlide = carousel?.slides[currentSlideIndex];
+
+  if (autoBuilding && !carousel) {
+    return <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-muted/40 text-center">
+      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <p className="font-medium">Montando sua arte…</p>
+      <p className="text-sm text-muted-foreground">Texto, telas e identidade da marca em poucos segundos.</p>
+    </div>;
+  }
+
+  if (carousel && currentContentFormat !== 'reels_script' && carousel.slides.length > 0) {
+    return <>
+      <ArtStudio
+        carousel={carousel}
+        formatLabel={CONTENT_FORMAT_LABELS[currentContentFormat] || 'Carrossel'}
+        isStories={currentContentFormat === 'stories'}
+        currentIndex={Math.min(currentSlideIndex, carousel.slides.length - 1)}
+        setCurrentIndex={setCurrentSlideIndex}
+        updateSlide={updateSlide}
+        setSlides={(slides) => setCarousel({ ...carousel, slides })}
+        addSlide={addSlide}
+        removeSlide={removeSlide}
+        moveSlide={moveSlide}
+        onBack={editingWeekItem ? handleBackToWeekList : () => (state?.topic ? window.history.back() : handleNewContent())}
+        onDownload={handleDownloadZip}
+        isDownloading={isDownloading}
+        onRefine={refineText}
+        onSave={handleSave}
+        onSchedule={() => setShowScheduleDialog(true)}
+        onCopyCaption={handleCopyLegenda}
+        onCaptionChange={updateLegenda}
+      />
+      <ScheduleDialog open={showScheduleDialog} onOpenChange={setShowScheduleDialog} onSchedule={handleSchedule} defaultTitle={carousel.titulo} defaultTipo="carrossel" />
+    </>;
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">

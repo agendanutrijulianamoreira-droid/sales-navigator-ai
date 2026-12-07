@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Libre+Baskerville:wght@400;700&family=Playfair+Display:wght@500;700;800&family=Lora:wght@400;600;700&family=Montserrat:wght@400;600;800&family=DM+Serif+Display&family=Poppins:wght@400;600;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -231,4 +231,7 @@
 .editor-heading { color: var(--slide-heading); }
 .editor-body { color: var(--slide-body); }
 .editor-highlight { color: var(--slide-highlight); }
-.editor-photo-shade { background: hsl(var(--foreground) / .64); }
+.editor-photo-shade { background: linear-gradient(180deg, hsl(var(--foreground) / .25), hsl(var(--foreground) / .7)); }
+.tpl-card-box { background: hsl(var(--foreground) / .45); border: 1px solid hsl(var(--primary-foreground) / .7); }
+.tpl-card-solid { background: var(--brand-background); --slide-heading: var(--brand-primary); --slide-body: hsl(var(--foreground)); --slide-highlight: var(--brand-secondary); }
+.tpl-split-panel { background: var(--slide-bg); }
