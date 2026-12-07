@@ -1,9 +1,42 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import "https://deno.land/x/xhr@0.1.0/mod.ts"
+import { createClient } from "npm:@supabase/supabase-js@2.90.1"
+import { authenticatedUserId } from "./auth.ts"
+import { streamChatCompletion } from "npm:@lovable.dev/ai-gateway@0.1.22"
+import type {} from "../_shared/ai-gateway/models.d.ts"
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+}
+
+
+// Preserve the existing OpenAI fallback, while using the project-selected model
+// through the gateway SDK whenever Lovable AI is configured.
+async function completeText(system: string, prompt: string, temperature: number): Promise<string> {
+  if (Deno.env.get('LOVABLE_API_KEY')) {
+    const stream = await streamChatCompletion({
+      model: 'google/gemini-3-flash-preview',
+      messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }],
+      temperature,
+    });
+    let text = '';
+    for await (const event of stream) {
+      if ('choices' in event) text += event.choices[0]?.delta.content ?? '';
+    }
+    if (!text.trim()) throw new Error('A geração não retornou texto.');
+    return text.trim();
+  }
+  const key = Deno.env.get('OPENAI_API_KEY');
+  if (!key) throw new Error('AI not configured');
+  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }], temperature }),
+  });
+  if (!response.ok) throw new Error(`API error ${response.status}`);
+  const data = await response.json();
+  return data.choices[0].message.content.trim();
 }
 
 serve(async (req) => {
@@ -16,14 +49,8 @@ serve(async (req) => {
   if (!authHeader?.startsWith("Bearer ")) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
-  try {
-    const { createClient: _c } = await import("https://esm.sh/@supabase/supabase-js@2.45.0");
-    const _a = _c(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "");
-    const { data: _cl, error: _ae } = await _a.auth.getClaims(authHeader.replace("Bearer ", ""));
-    if (_ae || !_cl?.claims) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-  } catch {
+  const authClient = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "");
+  if (!await authenticatedUserId(req, authClient)) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 
@@ -34,8 +61,6 @@ serve(async (req) => {
       contentFormat, customInstructions, profile, products, sourceContext
     } = await req.json()
 
-    const apiKey = Deno.env.get('LOVABLE_API_KEY') || Deno.env.get('OPENAI_API_KEY')
-    if (!apiKey) throw new Error('API Key (LOVABLE or OPENAI) not configured')
 
     const niche = strategyContext?.niche || profile?.nicho || 'Saúde/Nutrição';
     const persona = strategyContext?.persona || profile?.persona || 'Mulheres 30-55 anos que buscam saúde e qualidade de vida';
@@ -149,32 +174,7 @@ REGRAS:
 5. Use uma das técnicas: metáfora, paradoxo, contraste, pergunta retórica ou dado impactante.
 `;
 
-      const isLovableKey = !!Deno.env.get('LOVABLE_API_KEY');
-      const apiUrl = isLovableKey
-        ? 'https://ai.gateway.lovable.dev/v1/chat/completions'
-        : 'https://api.openai.com/v1/chat/completions';
-      const model = isLovableKey ? 'google/gemini-3-flash-preview' : 'gpt-4o-mini';
-
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model,
-          messages: [
-            { role: 'system', content: 'Você é um copywriter de elite. Retorne APENAS o texto refinado.' },
-            { role: 'user', content: refinePrompt }
-          ],
-          temperature: 0.7,
-        }),
-      });
-
-      const rawText = await response.text();
-      if (!response.ok) throw new Error(`API error ${response.status}: ${rawText.substring(0, 200)}`);
-      const data = JSON.parse(rawText);
-      const content = data.choices[0].message.content.trim();
+      const content = await completeText('Você é um copywriter de elite. Retorne APENAS o texto refinado.', refinePrompt, 0.7);
 
       return new Response(JSON.stringify({ text: content }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -229,32 +229,7 @@ REGRAS INEGOCIÁVEIS:
   "cta_stories": "Sugestão de amplificação nos Stories"
 }`;
 
-      const isLovableKeyCopy = !!Deno.env.get('LOVABLE_API_KEY');
-      const apiUrlCopy = isLovableKeyCopy
-        ? 'https://ai.gateway.lovable.dev/v1/chat/completions'
-        : 'https://api.openai.com/v1/chat/completions';
-      const modelCopy = isLovableKeyCopy ? 'google/gemini-2.0-flash-exp' : 'gpt-4o-mini';
-
-      const responseCopy = await fetch(apiUrlCopy, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: modelCopy,
-          messages: [
-            { role: 'system', content: 'Você é um diagramador de conteúdo fiel ao texto original. NUNCA reescreve o conteúdo do usuário. SEMPRE responde em JSON válido, sem markdown.' },
-            { role: 'user', content: useCopyPrompt }
-          ],
-          temperature: 0.2,
-        }),
-      });
-
-      const rawTextCopy = await responseCopy.text();
-      if (!responseCopy.ok) throw new Error(`API error ${responseCopy.status}: ${rawTextCopy.substring(0, 200)}`);
-      const dataCopy = JSON.parse(rawTextCopy);
-      const contentCopy = dataCopy.choices[0].message.content.trim();
+      const contentCopy = await completeText('Você é um diagramador de conteúdo fiel ao texto original. NUNCA reescreve o conteúdo do usuário. SEMPRE responde em JSON válido, sem markdown.', useCopyPrompt, 0.2);
       const jsonMatchCopy = contentCopy.match(/\{[\s\S]*\}/);
       if (!jsonMatchCopy) throw new Error('Resposta da IA não contém JSON válido');
       const parsedCopy = JSON.parse(jsonMatchCopy[0]);
@@ -542,36 +517,7 @@ ${proibidosInstruction}
 }`}
 `;
 
-    const isLovableKey = !!Deno.env.get('LOVABLE_API_KEY');
-    const apiUrl = isLovableKey
-      ? 'https://ai.gateway.lovable.dev/v1/chat/completions'
-      : 'https://api.openai.com/v1/chat/completions';
-    const model = isLovableKey ? 'google/gemini-2.0-flash-exp' : 'gpt-4o-mini';
-
-    const response = await fetch(apiUrl, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model,
-        messages: [
-          {
-            role: 'system',
-            content: 'Você é um estrategista de conteúdo de elite para nutricionistas. Domina copywriting persuasivo, marketing no Instagram e técnicas narrativas avançadas. SEMPRE responda em JSON válido quando solicitado. NUNCA inclua markdown como ```json — apenas o JSON puro.'
-          },
-          { role: 'user', content: prompt }
-        ],
-        temperature: 0.75,
-      }),
-    });
-
-    const rawText = await response.text();
-    if (!response.ok) throw new Error(`API error ${response.status}: ${rawText.substring(0, 200)}`);
-
-    const data = JSON.parse(rawText);
-    const content = data.choices[0].message.content.trim();
+    const content = await completeText('Você é um estrategista de conteúdo de elite para nutricionistas. Domina copywriting persuasivo, marketing no Instagram e técnicas narrativas avançadas. SEMPRE responda em JSON válido quando solicitado. NUNCA inclua markdown como ```json — apenas o JSON puro.', prompt, 0.75);
 
     const jsonMatch = content.match(/\{[\s\S]*\}/);
     if (!jsonMatch) throw new Error("Resposta da IA não contém JSON válido");
