@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { Sparkles, Loader2 } from "lucide-react";
 import { FORMATS, type FormatKey } from "./formats";
 
@@ -12,47 +13,49 @@ export interface GenerateOptions {
 }
 
 const CADENCES = [
-  { v: 3, label: "Baixa (3x/sem)" },
-  { v: 5, label: "Média (5x/sem)" },
-  { v: 7, label: "Alta (7x/sem)" },
+  { value: 3, label: "Baixa (3x/sem)" },
+  { value: 5, label: "Média (5x/sem)" },
+  { value: 7, label: "Alta (7x/sem)" },
 ];
 const OBJECTIVES = [
-  { v: "engajamento", label: "Engajamento" },
-  { v: "vender", label: "Vender" },
-  { v: "crescer", label: "Crescer" },
-  { v: "todos", label: "Todos" },
+  { value: "engajamento", label: "Engajamento" },
+  { value: "vender", label: "Vender" },
+  { value: "crescer", label: "Crescer" },
+  { value: "todos", label: "Equilibrado" },
 ];
 
-function Chip({ active, onClick, children, pill }: { active: boolean; onClick: () => void; children: React.ReactNode; pill?: boolean }) {
+function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <Button
-      type="button"
-      onClick={onClick}
-      variant={active ? "default" : "outline"}
-      className={`h-auto min-h-9 whitespace-normal px-3 py-2 text-xs sm:text-sm ${pill ? "rounded-full" : "rounded-lg"}`}
-    >
+    <Button type="button" onClick={onClick} variant={active ? "default" : "outline"} className="h-auto min-h-9 whitespace-normal rounded-full px-3 py-2 text-xs sm:text-sm">
       {children}
     </Button>
   );
 }
 
-export function GenerateCalendarDialog({ open, onOpenChange, onGenerate, loading, progress }: {
+export function GenerateCalendarDialog({ open, onOpenChange, onGenerate, loading, progress, initialPeriod = "weekly" }: {
   open: boolean;
-  onOpenChange: (o: boolean) => void;
-  onGenerate: (o: GenerateOptions) => void;
+  onOpenChange: (open: boolean) => void;
+  onGenerate: (options: GenerateOptions) => void;
   loading: boolean;
   progress?: string;
+  initialPeriod?: "weekly" | "monthly";
 }) {
-  const [period, setPeriod] = useState<"weekly" | "monthly">("weekly");
-  const [perWeek, setPerWeek] = useState(5);
-  const [objective, setObjective] = useState<string | null>(null);
-  const [formats, setFormats] = useState<FormatKey[]>([]);
   const allKeys = Object.keys(FORMATS) as FormatKey[];
+  const [period, setPeriod] = useState<"weekly" | "monthly">(initialPeriod);
+  const [perWeek, setPerWeek] = useState(5);
+  const [objective, setObjective] = useState("todos");
+  const [formats, setFormats] = useState<FormatKey[]>(allKeys);
 
-  const toggleFormat = (k: FormatKey) =>
-    setFormats((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
+  useEffect(() => {
+    if (open) setPeriod(initialPeriod);
+  }, [open, initialPeriod]);
+
+  const toggleFormat = (key: FormatKey) =>
+    setFormats((previous) => previous.includes(key) ? previous.filter((item) => item !== key) : [...previous, key]);
   const allSelected = formats.length === allKeys.length;
-  const ready = objective && formats.length > 0;
+  const progressValue = progress?.match(/(\d+) de (\d+)/);
+  const current = progressValue ? Number(progressValue[1]) : 0;
+  const total = progressValue ? Number(progressValue[2]) : 0;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -71,28 +74,34 @@ export function GenerateCalendarDialog({ open, onOpenChange, onGenerate, loading
           <section className="space-y-2">
             <p className="text-sm font-semibold">Cadência</p>
             <div className="grid grid-cols-3 gap-2">
-              {CADENCES.map((c) => <Chip key={c.v} active={perWeek === c.v} onClick={() => setPerWeek(c.v)}>{c.label}</Chip>)}
+              {CADENCES.map((cadence) => <Chip key={cadence.value} active={perWeek === cadence.value} onClick={() => setPerWeek(cadence.value)}>{cadence.label}</Chip>)}
             </div>
           </section>
           <section className="space-y-2">
             <p className="text-sm font-semibold">Objetivo</p>
             <div className="flex flex-wrap gap-2">
-              {OBJECTIVES.map((o) => <Chip pill key={o.v} active={objective === o.v} onClick={() => setObjective(o.v)}>{o.label}</Chip>)}
+              {OBJECTIVES.map((item) => <Chip key={item.value} active={objective === item.value} onClick={() => setObjective(item.value)}>{item.label}</Chip>)}
             </div>
           </section>
           <section className="space-y-2">
             <p className="text-sm font-semibold">Formatos</p>
             <div className="flex flex-wrap gap-2">
-              {allKeys.map((k) => <Chip pill key={k} active={formats.includes(k)} onClick={() => toggleFormat(k)}>{FORMATS[k].label}</Chip>)}
-              <Chip pill active={allSelected} onClick={() => setFormats(allSelected ? [] : allKeys)}>Todos</Chip>
+              {allKeys.map((key) => <Chip key={key} active={formats.includes(key)} onClick={() => toggleFormat(key)}>{FORMATS[key].label}</Chip>)}
+              <Chip active={allSelected} onClick={() => setFormats(allSelected ? [] : allKeys)}>Todos</Chip>
             </div>
           </section>
-          {loading && progress && <p className="text-sm text-muted-foreground">{progress}</p>}
+          {loading && (
+            <div className="space-y-2 rounded-xl border bg-muted/30 p-3">
+              <p className="text-sm font-medium">{progress || "Preparando sua agenda..."}</p>
+              {total > 0 && <Progress value={(current / total) * 100} className="h-2" />}
+              <p className="text-xs text-muted-foreground">Cada semana concluída é salva automaticamente.</p>
+            </div>
+          )}
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>Cancelar</Button>
-            <Button disabled={!ready || loading} onClick={() => objective && formats.length && onGenerate({ period, perWeek, objective, formats })}>
+            <Button variant="outline" onClick={() => onOpenChange(false)}>{loading ? "Acompanhar na agenda" : "Cancelar"}</Button>
+            <Button disabled={!objective || !formats.length || loading} onClick={() => onGenerate({ period, perWeek, objective, formats })}>
               {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-              Gerar
+              {period === "monthly" ? "Gerar mês inteiro" : "Gerar semana"}
             </Button>
           </div>
         </div>
