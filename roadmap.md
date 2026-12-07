@@ -4,9 +4,9 @@
 - [x] Artigos científicos já oferecem “Criar conteúdo” no Research Hub.
 - [x] Perfil, cores da marca, preferências de foto, @Instagram e e-mail existentes; alteração de senha adicionada.
 - [x] @Instagram configurável no cadastro inicial; especialidade é definida na etapa de nicho, sem alegar verificação externa do Instagram.
-- [ ] Concluir agenda com visões Quadro, Status, Calendário, Lista e Funil.
-- [ ] Permitir arrastar posts para remarcar, mudar status e mudar etapa do funil.
-- [ ] Adicionar equilíbrio do mês, filtros, aprovação rápida e chamada para gerar o mês inteiro.
-- [ ] Mostrar progresso da geração por semana e preservar as semanas já salvas quando houver falha.
-- [ ] Ampliar editor do post com texto, arte, conferência, data, métricas e histórico.
-- [ ] Verificar a agenda completa pela interface com uma conta de teste com acesso.
+- [x] Concluir agenda com visões Quadro, Status, Calendário, Lista e Funil.
+- [x] Permitir arrastar posts para remarcar, mudar status e mudar etapa do funil.
+- [x] Adicionar equilíbrio do mês, filtros, aprovação rápida e chamada para gerar o mês inteiro.
+- [x] Mostrar progresso da geração por semana e preservar as semanas já salvas quando houver falha.
+- [x] Ampliar editor do post com texto, arte, conferência, data, métricas e histórico.
+- [x] Verificar a agenda completa pela interface com uma conta de teste com acesso.

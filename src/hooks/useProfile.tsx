@@ -10,10 +10,12 @@ export function useProfile() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
 
   const fetchProfile = useCallback(async () => {
     if (!user) {
       setProfile(null);
+      setLoadedFor(null);
       setLoading(false);
       return;
     }
@@ -31,6 +33,7 @@ export function useProfile() {
     } catch (err) {
       setError(err instanceof Error ? err : new Error("Erro ao carregar perfil"));
     } finally {
+      setLoadedFor(user.id);
       setLoading(false);
     }
   }, [user]);
@@ -58,5 +61,5 @@ export function useProfile() {
     }
   };
 
-  return { profile, loading, error, updateProfile, refetch: fetchProfile };
+  return { profile, loading: loading || (!!user && loadedFor !== user.id), error, updateProfile, refetch: fetchProfile };
 }

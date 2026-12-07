@@ -25,11 +25,13 @@ export function useSubscription() {
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [loading, setLoading] = useState(true);
   const [hasAccess, setHasAccess] = useState(false);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
 
   const refresh = async () => {
     if (!user) {
       setSubscription(null);
       setHasAccess(false);
+      setLoadedFor(null);
       setLoading(false);
       return;
     }
@@ -51,6 +53,7 @@ export function useSubscription() {
     } catch (e) {
       console.error("useSubscription error:", e);
     } finally {
+      setLoadedFor(user.id);
       setLoading(false);
     }
   };
@@ -59,5 +62,5 @@ export function useSubscription() {
     refresh();
   }, [user?.id]);
 
-  return { subscription, loading, hasAccess, refresh };
+  return { subscription, loading: loading || (!!user && loadedFor !== user.id), hasAccess, refresh };
 }
