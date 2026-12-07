@@ -9,9 +9,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CheckCircle2, Circle, Trash2 } from "lucide-react";
 import type { CalendarItem } from "@/hooks/useCalendarItems";
 import { FORMATS, FUNNEL_STAGES, STATUSES, getFormat, normalizeFunnel, normalizeStatus, type FormatKey } from "./formats";
+import { EditorialTools } from "./EditorialTools";
+import { emptyEditorial, readEditorial, type Editorial } from "@/lib/postEditorial";
 import { useProducts } from "@/hooks/useProducts";
 
 export interface IdeaValues {
+  editorial: Editorial;
   titulo: string;
   data: string;
   tipo: FormatKey;
@@ -40,7 +43,7 @@ export function IdeaDialog({ open, onOpenChange, item, defaultDate, onSave, onCr
   onDelete?: () => void;
 }) {
   const empty: IdeaValues = {
-    titulo: "", data: defaultDate, tipo: "carrossel", status: "rascunho", notas: "", conteudo_corpo: "", horario: "",
+    editorial: emptyEditorial(), titulo: "", data: defaultDate, tipo: "carrossel", status: "rascunho", notas: "", conteudo_corpo: "", horario: "",
     objetivo: "", etapa_funil: "", campanha: "", canal: "instagram", produto: "", fonte: "", metricas: EMPTY_METRICS,
   };
   const { products } = useProducts();
@@ -53,6 +56,7 @@ export function IdeaDialog({ open, onOpenChange, item, defaultDate, onSave, onCr
       const snapshot = (item.estrategia_snapshot ?? {}) as Record<string, unknown>;
       const metrics = (snapshot.metricas ?? {}) as Record<string, unknown>;
       setValues({
+        editorial: readEditorial(snapshot.editorial),
         titulo: item.titulo ?? "",
         data: item.data,
         tipo: (item.tipo === "levantada" ? "stories" : item.tipo) as FormatKey,
@@ -86,6 +90,7 @@ export function IdeaDialog({ open, onOpenChange, item, defaultDate, onSave, onCr
     setBusy(true);
     try { await callback(values); } finally { setBusy(false); }
   };
+  const editorialChange = (body: string, type: FormatKey, editorial: Editorial) => setValues(current => ({ ...current, conteudo_corpo: body, tipo: type, editorial }));
   const checks = [
     { label: "Título claro e específico", ok: values.titulo.trim().length >= 8 },
     { label: "Legenda ou roteiro preenchido", ok: values.conteudo_corpo.trim().length >= 80 },
@@ -144,6 +149,7 @@ export function IdeaDialog({ open, onOpenChange, item, defaultDate, onSave, onCr
               <Label>Legenda / roteiro</Label>
               <Textarea rows={8} value={values.conteudo_corpo} onChange={(event) => setValues({ ...values, conteudo_corpo: event.target.value })} placeholder="Escreva ou edite o conteúdo completo aqui..." />
             </div>
+            <EditorialTools title={values.titulo} body={values.conteudo_corpo} format={values.tipo} editorial={values.editorial} onChange={editorialChange} view="text" />
           </TabsContent>
 
           <TabsContent value="arte" className="space-y-4 pt-3">
@@ -158,7 +164,7 @@ export function IdeaDialog({ open, onOpenChange, item, defaultDate, onSave, onCr
           </TabsContent>
 
           <TabsContent value="conferir" className="space-y-3 pt-3">
-            <p className="text-sm text-muted-foreground">Uma revisão rápida antes de aprovar ou publicar.</p>
+            <EditorialTools title={values.titulo} body={values.conteudo_corpo} format={values.tipo} editorial={values.editorial} onChange={editorialChange} view="review" />
             {checks.map((check) => (
               <div key={check.label} className="flex items-center gap-3 rounded-xl border p-3">
                 {check.ok ? <CheckCircle2 className="h-5 w-5 text-primary" /> : <Circle className="h-5 w-5 text-muted-foreground" />}
@@ -192,6 +198,7 @@ export function IdeaDialog({ open, onOpenChange, item, defaultDate, onSave, onCr
           </TabsContent>
 
           <TabsContent value="historico" className="space-y-3 pt-3">
+            <EditorialTools title={values.titulo} body={values.conteudo_corpo} format={values.tipo} editorial={values.editorial} onChange={editorialChange} view="history" />
             {item ? <>
               <div className="rounded-xl border p-3 text-sm"><p className="font-medium">Criado em</p><p className="text-muted-foreground">{new Date(item.created_at).toLocaleString("pt-BR")}</p></div>
               <div className="rounded-xl border p-3 text-sm"><p className="font-medium">Última alteração</p><p className="text-muted-foreground">{new Date(item.updated_at).toLocaleString("pt-BR")}</p></div>

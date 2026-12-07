@@ -46,7 +46,7 @@ export function SlideToolbar({
 
     return (
         <TooltipProvider>
-            <div className="flex items-center justify-center gap-2 p-2 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border rounded-full shadow-lg mb-4 w-fit mx-auto animate-in fade-in slide-in-from-bottom-2">
+            <div className="flex max-w-full flex-wrap items-center justify-center gap-2 p-2 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border rounded-lg shadow-lg mb-4 w-fit mx-auto animate-in fade-in slide-in-from-bottom-2">
 
                 <div className="flex items-center gap-1 border-r pr-2 mr-1">
                     <Tooltip>

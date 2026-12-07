@@ -1,6 +1,7 @@
 
-import { useState } from "react";
-import { useAssets, Asset } from "@/hooks/useAssets";
+import { useEffect, useState } from "react";
+import { resolveAssetUrl } from "@/hooks/usePrivateAssetUrl";
+import { useAssets } from "@/hooks/useAssets";
 import {
     Dialog, DialogContent, DialogHeader,
     DialogTitle, DialogDescription, DialogFooter
@@ -26,6 +27,14 @@ export function PhotoSelectionDialog({
     const { assets, loading } = useAssets();
     const [localSelected, setLocalSelected] = useState<string | undefined>(selectedUrl);
 
+    const [urls, setUrls] = useState<Record<string, string>>({});
+    useEffect(() => {
+        if (!open) return;
+        setLocalSelected(selectedUrl);
+        let active = true;
+        Promise.all(assets.filter(a => a.tipo === "foto_profissional" || a.tipo === "foto_base").map(async a => [a.id, await resolveAssetUrl(a.url, typeof a.metadata?.storagePath === "string" ? a.metadata.storagePath : undefined)] as const)).then(entries => { if (active) setUrls(Object.fromEntries(entries)); });
+        return () => { active = false; };
+    }, [open, selectedUrl, assets]);
     const professionalPhotos = assets.filter(a => a.tipo === 'foto_profissional');
     const basePhotos = assets.filter(a => a.tipo === 'foto_base');
 
@@ -61,7 +70,7 @@ export function PhotoSelectionDialog({
                             </div>
                         </div>
                     ) : (
-                        <ScrollArea className="h-full pr-4">
+                        <ScrollArea className="h-[55vh] pr-4">
                             <div className="space-y-6">
                                 {professionalPhotos.length > 0 && (
                                     <div>
@@ -70,13 +79,13 @@ export function PhotoSelectionDialog({
                                         </h3>
                                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                                             {professionalPhotos.map((photo) => (
-                                                <div
+                                                <Button variant="ghost"
                                                     key={photo.id}
-                                                    className={`relative aspect-square rounded-lg overflow-hidden border-2 cursor-pointer transition-all ${localSelected === photo.url ? "border-primary ring-2 ring-primary/20" : "border-transparent hover:border-muted-foreground/50"
+                                                    className={`relative h-auto aspect-square rounded-lg overflow-hidden border-2 p-0 cursor-pointer transition-all ${localSelected === photo.url ? "border-primary ring-2 ring-primary/20" : "border-transparent hover:border-muted-foreground/50"
                                                         }`}
                                                     onClick={() => setLocalSelected(photo.url)}
                                                 >
-                                                    <img src={photo.url} alt="Profissional" className="w-full h-full object-cover" />
+                                                    <img src={urls[photo.id] || undefined} alt="Profissional" className="w-full h-full object-cover" />
                                                     {localSelected === photo.url && (
                                                         <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
                                                             <div className="bg-primary text-primary-foreground rounded-full p-1 shadow-lg">
@@ -84,10 +93,10 @@ export function PhotoSelectionDialog({
                                                             </div>
                                                         </div>
                                                     )}
-                                                    <div className="absolute bottom-0 left-0 right-0 p-1.5 bg-black/50 backdrop-blur-sm">
-                                                        <p className="text-[10px] text-white truncate capitalize">{photo.subtipo?.replace('_', ' ')}</p>
+                                                    <div className="absolute bottom-0 left-0 right-0 p-1.5 bg-foreground/60 backdrop-blur-sm">
+                                                        <p className="text-[10px] text-primary-foreground truncate capitalize">{photo.subtipo?.replace('_', ' ')}</p>
                                                     </div>
-                                                </div>
+                                                </Button>
                                             ))}
                                         </div>
                                     </div>
@@ -100,13 +109,13 @@ export function PhotoSelectionDialog({
                                         </h3>
                                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                                             {basePhotos.map((photo) => (
-                                                <div
+                                                <Button variant="ghost"
                                                     key={photo.id}
-                                                    className={`relative aspect-square rounded-lg overflow-hidden border-2 cursor-pointer transition-all ${localSelected === photo.url ? "border-primary ring-2 ring-primary/20" : "border-transparent hover:border-muted-foreground/50"
+                                                    className={`relative h-auto aspect-square rounded-lg overflow-hidden border-2 p-0 cursor-pointer transition-all ${localSelected === photo.url ? "border-primary ring-2 ring-primary/20" : "border-transparent hover:border-muted-foreground/50"
                                                         }`}
                                                     onClick={() => setLocalSelected(photo.url)}
                                                 >
-                                                    <img src={photo.url} alt="Base" className="w-full h-full object-cover" />
+                                                    <img src={urls[photo.id] || undefined} alt="Base" className="w-full h-full object-cover" />
                                                     {localSelected === photo.url && (
                                                         <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
                                                             <div className="bg-primary text-primary-foreground rounded-full p-1 shadow-lg">
@@ -114,7 +123,7 @@ export function PhotoSelectionDialog({
                                                             </div>
                                                         </div>
                                                     )}
-                                                </div>
+                                                </Button>
                                             ))}
                                         </div>
                                     </div>

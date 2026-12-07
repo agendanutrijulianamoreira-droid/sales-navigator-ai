@@ -1,0 +1,18 @@
+import type { CarouselSlide } from "@/hooks/useCarouselGenerator";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Image, ImageOff, AlignVerticalJustifyStart, AlignVerticalJustifyCenter, AlignVerticalJustifyEnd } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+export function SlideDesignPanel({ slide, onUpdate, onPhoto, onApplyAll }: { slide: CarouselSlide; onUpdate: (updates: Partial<CarouselSlide>) => void; onPhoto: () => void; onApplyAll: (updates: Partial<CarouselSlide>) => void }) {
+  return <section className="space-y-5 border-b pb-6">
+    <h3 className="font-semibold">Lâmina {slide.numero}</h3>
+    <div className="space-y-2"><Label>Modelo</Label><div className="grid grid-cols-3 gap-2">{([['capa', 'Manchete'], ['topicos', 'Editorial'], ['cta', 'Chamada']] as const).map(([layout, label]) => <Button key={layout} variant={slide.layout === layout ? "default" : "outline"} className="h-auto flex-col gap-2 px-2 py-3 text-xs" onClick={() => onUpdate({ layout })}><span className="flex h-16 w-11 flex-col justify-center gap-1 border p-1" aria-hidden="true"><span className="h-1 bg-current" /><span className={cn("bg-current", layout === "capa" ? "h-4" : "h-1")} /><span className="h-1 opacity-50 bg-current" /></span>{label}</Button>)}</div></div>
+    <div className="space-y-2"><Label>Paleta da lâmina</Label><div className="flex gap-2">{([['neutral', 'Neutra'], ['primary', 'Principal'], ['secondary', 'Secundária']] as const).map(([role, label]) => <Button key={role} size="icon" variant={slide.paletteRole === role ? "default" : "outline"} aria-label={`Paleta ${label}`} title={`Paleta ${label}`} onClick={() => onUpdate({ paletteRole: role })}><span className={cn("h-5 w-5 rounded-full border", role === "neutral" ? "bg-[var(--brand-background)]" : role === "primary" ? "bg-[var(--brand-primary)]" : "bg-[var(--brand-secondary)]")} /></Button>)}</div></div>
+    <div className="space-y-2"><Label>Posição do texto</Label><div className="flex gap-2">{([['top', 'Topo', AlignVerticalJustifyStart], ['center', 'Centro', AlignVerticalJustifyCenter], ['bottom', 'Rodapé', AlignVerticalJustifyEnd]] as const).map(([position, label, Icon]) => <Button key={position} variant={(slide.textPosition ?? 'center') === position ? 'default' : 'outline'} size="icon" title={label} aria-label={`Texto no ${label.toLowerCase()}`} onClick={() => onUpdate({ textPosition: position })}><Icon className="h-4 w-4" /></Button>)}</div></div>
+    <div className="space-y-2"><Label>Assinatura</Label><div className="flex flex-wrap gap-2">{([['handle', '@Perfil'], ['logo', 'Logo'], ['none', 'Nenhuma']] as const).map(([signature, label]) => <Button key={signature} size="sm" variant={(slide.signature ?? 'handle') === signature ? 'default' : 'outline'} onClick={() => onUpdate({ signature })}>{label}</Button>)}</div></div>
+    <div className="flex gap-2"><Button variant="outline" className="flex-1" onClick={onPhoto}><Image className="mr-2 h-4 w-4" />Foto do acervo</Button><Button variant="outline" size="icon" title="Remover foto" aria-label="Remover foto" disabled={!slide.backgroundImageUrl} onClick={() => onUpdate({ backgroundImageUrl: undefined })}><ImageOff className="h-4 w-4" /></Button></div>
+    <Button variant="secondary" className="w-full" onClick={() => onApplyAll({ paletteRole: slide.paletteRole, textPosition: slide.textPosition, signature: slide.signature })}>Aplicar estilo a todas</Button>
+    {(slide.headline.length > 160 || (slide.subtexto?.length ?? 0) > 430) && <p className="text-sm text-destructive">Texto extenso para esta lâmina; encurte ou divida antes de baixar.</p>}
+  </section>;
+}

@@ -4,3 +4,6 @@
 - Reuse the existing Research Hub, Brand Kit, and Photo Studio for source articles and visual preferences rather than maintaining duplicate settings.
 - Resolve role-based UI state through `useUserRole`, never profile fields; privileges originate from the protected role table and server validation.
 - Keep pending calendar strategy metadata optional in client types until its migration is applied; generated database types must reflect the live schema rather than assumed columns.
+- Persist editorial versions, accessibility and assisted reviews in the calendar strategy snapshot; this keeps revisions attached to the owner’s draft without new parallel tables.
+- Review only real Research Hub sources and invalidate results when the text changes; AI output is assistance, never ethical certification or verified clinical evidence.
+- Store per-slide palette, position and signature in carousel slides, using Brand Kit tokens; display private photos with fresh signed URLs rather than storing expiring signatures.

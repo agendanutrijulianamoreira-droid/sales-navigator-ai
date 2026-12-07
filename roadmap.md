@@ -1,4 +1,8 @@
 # Roadmap
+- [x] Refinar texto com reescrita IA, conversão de formato, acessibilidade e versões persistentes.
+- [x] Conferir afirmações e fontes reais com revisão ética assistida, sem certificação automática.
+- [x] Ampliar estúdio visual com miniaturas, modelos, paleta por slide, posição e assinatura.
+- [x] Testar salvamento, reescrita e conversão reais, revisão com fonte do acervo, restauração, edição visual, ZIP e celular. Fotos privadas: assinatura implementada; conta temporária sem fotos, aplicação de foto real não verificada. Nenhuma publicação de frontend.
 - [x] Calendário semana/mês, geração por objetivo/cadência/formato, edição de ideias, feed e notas rápidas.
 - [x] Corrigida a autenticação da geração de rascunhos; teste autenticado retorna uma ideia válida.
 - [x] Artigos científicos já oferecem “Criar conteúdo” no Research Hub.

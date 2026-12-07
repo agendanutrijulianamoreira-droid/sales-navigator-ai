@@ -222,3 +222,13 @@
   --fmt-post: 266 58% 58%;
   --fmt-stories: 217 70% 52%;
 }
+
+/* Brand canvas tokens: slide palettes stay within the existing Brand Kit. */
+.editor-slide { --slide-bg: var(--brand-background); --slide-heading: var(--brand-primary); --slide-body: hsl(var(--foreground)); --slide-highlight: var(--brand-secondary); background: var(--slide-bg); }
+.editor-palette-primary { --slide-bg: var(--brand-primary); --slide-heading: var(--brand-background); --slide-body: var(--brand-background); --slide-highlight: var(--brand-secondary); }
+.editor-palette-secondary { --slide-bg: var(--brand-secondary); --slide-heading: var(--brand-background); --slide-body: var(--brand-background); --slide-highlight: var(--brand-primary); }
+.editor-with-photo { --slide-heading: hsl(var(--primary-foreground)); --slide-body: hsl(var(--primary-foreground)); --slide-highlight: hsl(var(--primary-foreground)); }
+.editor-heading { color: var(--slide-heading); }
+.editor-body { color: var(--slide-body); }
+.editor-highlight { color: var(--slide-highlight); }
+.editor-photo-shade { background: hsl(var(--foreground) / .64); }

@@ -14,7 +14,14 @@ export async function captureSlideAsDataUrl(elementId: string): Promise<string> 
         throw new Error(`Elemento ${elementId} não encontrado para exportação.`);
     }
 
+    await document.fonts.ready;
+    await Promise.all(Array.from(node.querySelectorAll('img')).map(async (image) => {
+        if (!image.complete) await image.decode();
+        if (!image.naturalWidth) throw new Error('Uma foto não carregou. Abra novamente a lâmina antes de baixar.');
+    }));
+
     return toPng(node, {
+        filter: (element) => !(element instanceof HTMLElement && element.hasAttribute('data-export-exclude')),
         quality: 1.0,
         pixelRatio: 3, // O SEGREDO: Renderiza 3x maior para ficar nítido
         cacheBust: true,

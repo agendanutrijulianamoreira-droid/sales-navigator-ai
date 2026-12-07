@@ -8,6 +8,9 @@ import { supabase } from "@/integrations/supabase/client";
 import type { ResearchSourceContext } from "@/types/research";
 
 export interface CarouselSlide {
+  paletteRole?: "neutral" | "primary" | "secondary";
+  textPosition?: "top" | "center" | "bottom";
+  signature?: "none" | "handle" | "logo";
   numero: number;
   tipo: string;
   layout?: 'capa' | 'topicos' | 'cta'; // Novo campo de layout

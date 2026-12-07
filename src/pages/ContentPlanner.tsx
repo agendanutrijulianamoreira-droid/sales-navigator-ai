@@ -135,6 +135,7 @@ export default function ContentPlanner() {
       fonte: values.fonte || null,
       estrategia_snapshot: {
         ...oldSnapshot,
+        editorial: values.editorial,
         horario: values.horario,
         objetivo: values.objetivo,
         etapa_funil: values.etapa_funil,
