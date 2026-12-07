@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { ClinicRouteProgress } from "@/components/clinic/ClinicRouteProgress";
 
 type UpcomingContent = {
   id: string;
@@ -136,6 +137,8 @@ export default function Dashboard() {
           </div>
         </div>
       </section>
+
+      <ClinicRouteProgress hideWhenDone />
 
       <section aria-labelledby="upcoming-content-title">
         <div className="mb-4 flex items-end justify-between gap-4">

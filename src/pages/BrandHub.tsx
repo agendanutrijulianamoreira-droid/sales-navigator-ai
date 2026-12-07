@@ -3,6 +3,7 @@ import { CheckCircle2, Loader2, Pencil, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { AppLayout } from "@/components/AppLayout";
 import BrandKit from "@/components/BrandKit";
+import { ClinicRouteProgress } from "@/components/clinic/ClinicRouteProgress";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -186,6 +187,7 @@ export default function BrandHub() {
   return (
     <AppLayout title="Central da Marca">
       <div className="mx-auto max-w-4xl space-y-7 pb-8">
+        <ClinicRouteProgress showLink={false} />
         <section className="flex flex-col justify-between gap-5 border-b border-border pb-6 sm:flex-row sm:items-end">
           <div className="max-w-xl">
             <div className="mb-3 flex flex-wrap items-center gap-3">
