@@ -1,3 +1,4 @@
+// @ts-expect-error bun test runner types are not installed
 import { describe, expect, it } from "bun:test";
 import { CLINIC_ROUTE_STEPS, getClinicRouteProgress } from "./clinicRoute";
 
